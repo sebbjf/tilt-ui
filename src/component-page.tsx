@@ -184,7 +184,7 @@ const withKeys = ['When it goes wrong', 'Installation', 'More ways to use it', '
 const withoutKeys = withKeys.filter((title) => title !== 'Keyboard')
 
 export function ComponentPage({ name }: { name: string }) {
-  const { group, title, text, waits, fails, undone, keys, code, Demo, examples, props, api, rest } = catalog[name]!
+  const { group, title, text, waits, fails, undone, keys, code, Demo, offline, examples, props, api, rest } = catalog[name]!
   const [round, setRound] = useState(0)
   const at = names.indexOf(name)
   const previous = names[(at + names.length - 1) % names.length]!
@@ -214,7 +214,7 @@ export function ComponentPage({ name }: { name: string }) {
           {/* The demo and the code that makes it, as one piece. */}
           <div className="mt-7 rounded-3xl bg-panel p-1.5">
             <section aria-label="Demo" className="relative grid min-h-96 content-center px-3 pt-18 pb-12 sm:min-h-112 sm:px-8">
-              <div className="absolute top-2 left-2"><ServerTabs /></div>
+              {!offline && <div className="absolute top-2 left-2"><ServerTabs /></div>}
               <button type="button" aria-label="Restart the demo" title="Restart the demo" onClick={() => setRound(round + 1)} className="group absolute top-2 right-2 grid size-10 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-card hover:text-foreground pointer-coarse:size-11">
                 <Icon path={restart} className="motion-safe:transition-[rotate] motion-safe:duration-500 motion-safe:ease-spring group-hover:rotate-45 group-active:rotate-180" />
               </button>

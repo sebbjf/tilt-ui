@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 import { PhotoTunnel, type PhotoTunnelProps } from '@/components/ui/photo-tunnel'
+import { useDemoPhotos } from '../use-demo-photos'
 import type { Doc, Props } from './types'
 
 // Stock photos, served by Unsplash under its free licence.
@@ -29,6 +30,11 @@ const props: Props<PhotoTunnelProps, ComponentProps<'div'>> = {
   nextText: { type: 'string', default: '"Next photo"', text: 'Names the right arrow.' },
 }
 
+function Demo() {
+  const served = useDemoPhotos(photos)
+  return <div className={wide}><PhotoTunnel key={served.network} label="Selected photos" photos={served.photos} /></div>
+}
+
 export const doc: Doc = {
   group: 'Lists',
   title: 'Photo tunnel',
@@ -44,7 +50,7 @@ export const doc: Doc = {
     { src: "/lake.jpg", alt: "Blue lake under snowy peaks" },
   ]}
 />`,
-  Demo: () => <div className={wide}><PhotoTunnel label="Selected photos" photos={photos} /></div>,
+  Demo,
   props,
   rest: 'It also takes every prop of a div. Everything is measured from its width, so it works as a small card or as a whole hero.',
   examples: [

@@ -32,6 +32,8 @@ export type Doc = {
   keys?: [key: string, does: string][]
   code: string
   Demo: ComponentType
+  /** Its demo never asks the pretend server, so there is nothing to make slow or fail. */
+  offline?: true
   /** What the landing dares you to try with it. Only for those in `featured`. */
   dare?: string
   props: Record<string, PropDoc>

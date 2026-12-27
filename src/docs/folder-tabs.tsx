@@ -56,6 +56,7 @@ export const doc: Doc = {
     { id: "huila", label: "Huila", color: "#14b86f", content: <Bean id="huila" /> },
   ]}
 />`,
+  offline: true,
   Demo: () => <FolderTabs label="Coffee" folders={folders} className="mx-auto max-w-sm" />,
   props,
   rest: 'It also takes every prop of a div.',

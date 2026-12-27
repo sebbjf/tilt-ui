@@ -4,8 +4,15 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /** How the pretend server behaves. The demos work until someone asks to see them fail. */
 export const networks = ['Works', 'Slow', 'Fails']
 let network = networks[0]!
+const listeners = new Set<() => void>()
 export const setNetwork = (next: string) => {
   network = next
+  listeners.forEach((listener) => listener())
+}
+export const getNetwork = () => network
+export const onNetwork = (listener: () => void) => {
+  listeners.add(listener)
+  return () => void listeners.delete(listener)
 }
 
 export async function request() {
