@@ -4,7 +4,7 @@
 
 # Tilt UI
 
-**53 React components for actions that can wait, fail or be undone.**
+**React components for actions that can wait, fail or be undone.**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-a98bff)](LICENSE)
 ![React 19](https://img.shields.io/badge/React-19-4cc2ff)
