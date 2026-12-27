@@ -8,7 +8,7 @@ import { Install } from './install'
 import { AgentPromptButton } from './logos'
 import { SetupPage } from './setup-page'
 import { Stage } from './stage'
-import { buttonClass, Icon, outcomes, ThemeButton } from './ui'
+import { buttonClass, Icon, outcomes, ServerTabs, ThemeButton } from './ui'
 import { navigate, useRoute } from './router'
 import { meta } from './seo'
 
@@ -62,15 +62,33 @@ function Headline() {
   )
 }
 
-function Section({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
+function Section({ id, title, text, left, children }: { id: string; title: string; text: string; left?: boolean; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="pt-24 sm:pt-32">
-      <div className="mb-10 text-center">
+      <div className={cn('mb-10', !left && 'text-center')}>
         <h2 id={id} className="text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
         <p className="mt-3 text-pretty text-muted-foreground">{text}</p>
       </div>
       {children}
     </section>
+  )
+}
+
+/** A live demo on a panel, with the way to its docs under it. */
+function Live({ name, className, plain }: { name: string; className?: string; plain?: boolean }) {
+  const { title, fails, Demo } = catalog[name]!
+  return (
+    <div className={cn('flex min-w-0 flex-col rounded-3xl bg-panel p-1.5', className)}>
+      {/* A container, like the panel on a docs page: wide demos measure themselves against it. */}
+      <div className="@container flex flex-1 flex-col justify-center overflow-clip rounded-[1.125rem] bg-card p-4"><Demo /></div>
+      <a href={`/${name}`} className="group flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3">
+        <span className="font-medium tracking-tight">{title}</span>
+        <span className="flex items-center gap-1.5 text-right text-sm text-muted-foreground">
+          {plain || !fails ? 'Docs' : `If it fails: ${fails.toLowerCase()}`}
+          <Icon path="m9 6 6 6-6 6" className="size-3.5 shrink-0 transition-[translate] duration-200 ease-out group-hover:translate-x-0.5" />
+        </span>
+      </a>
+    </div>
   )
 }
 
@@ -91,18 +109,23 @@ function Overview() {
       </div>
 
       <div className="w-full text-left">
+        <Section id="states" title="Built for when it fails." text="Set the server to Fails, then archive, type or save." left>
+          <div className="mb-4"><ServerTabs /></div>
+          <div className="grid gap-3 @3xl:grid-cols-3">
+            {['undo-list', 'autosave-field', 'action-button'].map((name) => <Live key={name} name={name} />)}
+          </div>
+        </Section>
+        <Section id="odd" title="And some you won’t expect." text="Drag them, flick them, point at them." left>
+          <div className="grid gap-3 @3xl:grid-cols-2">
+            <Live name="photo-tunnel" plain className="@3xl:col-span-2" />
+            <Live name="photo-orbit" plain />
+            <Live name="peek-list" plain />
+          </div>
+        </Section>
         <Section id="alive" title="Try them live." text="A release tool built from these components. Set its server to Fails, then publish.">
           <Stage />
         </Section>
-        <Section id="whole" title="Or a whole dashboard." text="Charts, table, filters, board and menus, all from here. Everything in it works.">
-          <div className="flex justify-center">
-            <a href="/dashboard" className={cn(buttonClass, 'group btn-solid h-10 rounded-full border-0 px-5 hover:brightness-110')}>
-              Open the dashboard
-              <Icon path="m9 6 6 6-6 6" className="transition-[translate] duration-200 ease-out group-hover:translate-x-0.5" />
-            </a>
-          </div>
-        </Section>
-        <Section id="components" title="All components." text="Grouped by what you need them for.">
+        <Section id="components" title="All components." text="Grouped by what you need them for." left>
           <ul className="grid gap-3 @xl:grid-cols-2">
             {grouped.map((group) => (
               <li key={group.title} className="rounded-3xl bg-panel">
@@ -132,7 +155,7 @@ function Overview() {
             ))}
           </ul>
         </Section>
-        <Section id="install" title="Install everything." text="One command. The code is copied into your project, so you can change it.">
+        <Section id="install" title="Install everything." text="One command. The code is copied into your project, so you can change it." left>
           <Install />
         </Section>
         <footer className="mt-24 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-6 text-sm sm:mt-32">
