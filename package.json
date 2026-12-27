@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "lint": "oxlint",
-    "test": "vitest run",
+    "test": "vitest run --dir src",
     "preview": "vite preview",
     "registry": "node scripts/registry.mjs",
     "predev": "npm run registry",
