@@ -1,0 +1,115 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/geist-mono';
+
+/* The dark: variant follows the saved theme, or the system without one. */
+@custom-variant dark {
+  &:is([data-theme='dark'] *) { @slot; }
+  @media (prefers-color-scheme: dark) { &:not([data-theme='light'] *) { @slot; } }
+}
+
+/* Soft greys, white raised pieces and a neutral accent: the colour is in the stickers and cards. shadcn token names. */
+@theme {
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Spring (damping ratio 0.7), use with duration-400. Only for movement and size, never opacity or colour. */
+  --ease-spring: linear(0, 0.042, 0.144, 0.278, 0.42, 0.558, 0.681, 0.786, 0.871, 0.935, 0.982, 1.014, 1.033, 1.043, 1.046, 1.044, 1.04, 1.034, 1.027, 1.021, 1.015, 1.01, 1.006, 1.003, 1.001, 0.999, 0.999, 0.998, 0.998, 0.998, 0.998, 0.998, 1);
+  --animate-undo-countdown: undo-countdown 5s linear forwards;
+  @keyframes undo-countdown { to { scale: 0 1; } }
+  /* The page, the panels on it, and the cards on those. */
+  --color-background: light-dark(oklch(0.975 0.002 286), oklch(0.145 0 0));
+  --color-panel: light-dark(oklch(0.945 0.003 286), oklch(0.19 0 0));
+  --color-card: light-dark(oklch(1 0 0), oklch(0.22 0 0));
+  --color-popover: light-dark(oklch(1 0 0), oklch(0.255 0 0));
+  --color-foreground: light-dark(oklch(0.2 0 0), oklch(0.98 0 0));
+  --color-muted-foreground: light-dark(oklch(0.5 0.012 286), oklch(0.71 0 0));
+  --color-primary: light-dark(oklch(0.23 0.005 286), oklch(0.96 0 0));
+  --color-primary-foreground: light-dark(oklch(0.99 0 0), oklch(0.2 0 0));
+  --color-secondary: light-dark(oklch(0.93 0.004 286), oklch(0.27 0 0));
+  --color-secondary-foreground: var(--color-foreground);
+  --color-muted: var(--color-secondary);
+  --color-accent: light-dark(oklch(0.935 0 0), oklch(0.32 0 0));
+  --color-border: light-dark(oklch(0.91 0.004 286), oklch(1 0 0 / 0.1));
+  --color-input: light-dark(oklch(0.865 0 0), oklch(1 0 0 / 0.16));
+  --color-ring: light-dark(oklch(0.55 0.01 286), oklch(0.7 0 0));
+  --color-destructive: light-dark(oklch(0.5 0.205 27), oklch(0.7 0.19 23));
+  --color-success: light-dark(oklch(0.6 0.15 152), oklch(0.75 0.17 152));
+}
+
+:root { color-scheme: light dark; }
+/* The colour of the stickers and cards. Dimmed in the dark, where the full tone glares. */
+:root {
+  --sticker-violet: light-dark(#a98bff, color-mix(in oklab, #a98bff 92%, #222));
+  --sticker-pink: light-dark(#ff66c4, color-mix(in oklab, #ff66c4 92%, #222));
+  --sticker-yellow: light-dark(#ffd000, color-mix(in oklab, #ffd000 92%, #222));
+  --sticker-green: light-dark(#14e38f, color-mix(in oklab, #14e38f 92%, #222));
+  --sticker-blue: light-dark(#4cc2ff, color-mix(in oklab, #4cc2ff 92%, #222));
+  --sticker-lime: light-dark(#c2fb12, color-mix(in oklab, #c2fb12 92%, #222));
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+@layer base {
+  /* Room for the bar that floats at the top, when a link or the focus scrolls the page. */
+  html { scroll-padding-top: 6.5rem; scroll-behavior: smooth; }
+  * { @apply border-border; scrollbar-width: thin; scrollbar-color: var(--color-input) transparent; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  button { cursor: pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ring; }
+}
+
+@utility shadow-card {
+  box-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.09)),
+    0 2px 4px light-dark(rgb(0 0 0 / 0.04), transparent),
+    0 12px 24px -8px light-dark(rgb(0 0 0 / 0.06), transparent);
+}
+
+/* For what floats over the page: the shadow falls well below it. */
+@utility shadow-float {
+  box-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.09)),
+    0 14px 24px -6px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5));
+}
+
+/* Magic UI's blur fade. Only a `from` frame and `backwards` fill, so no filter is left behind to trap popovers. */
+@keyframes blur-fade { from { opacity: 0; filter: blur(8px); translate: 0 8px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .swap { animation: blur-fade 0.45s var(--ease-out) backwards; }
+  /* An icon that draws itself when it appears. */
+  .drawn path { animation: draw 0.5s var(--ease-out) backwards; }
+}
+/* Every Icon has pathLength 1, so one dash is the whole path. */
+@keyframes draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+
+/* One highlight that slides to the checked tab. Without anchor positioning each tab keeps its own. */
+@supports (anchor-scope: --tab) {
+  .glide { position: relative; isolation: isolate; anchor-scope: --tab; }
+  .glide > label:has(:checked) { anchor-name: --tab; background: transparent; border-color: transparent; box-shadow: none; }
+  /* ::after, because an anchor has to come before what it holds. */
+  .glide::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    position-anchor: --tab;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 0.05));
+    @media (prefers-reduced-motion: no-preference) { transition: inset 0.4s var(--ease-spring); }
+  }
+}
+
+/* The new theme opens in a circle from the button. */
+@keyframes theme-reveal { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+.theme-reveal::view-transition-old(root) { animation: none; }
+.theme-reveal::view-transition-new(root) { animation: theme-reveal 0.6s var(--ease-out); mix-blend-mode: normal; }
+
+/* The one dark button: lit along its top edge. */
+@utility btn-solid {
+  background: linear-gradient(light-dark(#3a3a40, #fff), light-dark(#1b1b1f, #e4e4e7));
+  color: light-dark(#fff, #18181b);
+  box-shadow: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.22), #fff), 0 0 0 1px light-dark(#000, transparent), 0 6px 14px -4px rgb(0 0 0 / 0.35);
+}

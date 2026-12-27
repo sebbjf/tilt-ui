@@ -1,0 +1,354 @@
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
+import { Showcase } from './showcase'
+import { catalog, grouped, names } from './catalog'
+import { ComponentPage } from './component-page'
+import { ExamplesPage } from './examples-page'
+import { Install } from './install'
+import { AgentPromptButton } from './logos'
+import { SetupPage } from './setup-page'
+import { Stage } from './stage'
+import { agentPrompt, buttonClass, Icon, outcomes, ThemeButton } from './ui'
+import { navigate, useRoute } from './router'
+import { meta } from './seo'
+
+// ponytail: the repo is not on GitHub yet. Change this if it gets another name.
+const repo = 'https://github.com/sebbjf/tilt-ui'
+
+// Its own file to download: only those who open it pay for it.
+const DashboardApp = lazy(() => import('./dashboard-app').then((module) => ({ default: module.DashboardApp })))
+
+/** The pages that are not a component. */
+const pages = [
+  { id: 'setup', title: 'Setup', text: 'Get your project ready, once.', icon: 'M4 17l6-5-6-5M12 19h8' },
+  { id: 'examples', title: 'Examples', text: 'Whole screens made of these.', icon: 'M4 5h16v14H4zM4 10h16M10 10v9' },
+]
+const titleOf = (name: string) => catalog[name]?.title ?? pages.find((page) => page.id === name)!.title
+
+// The moods of "state", in the colours of the cards. It ends well.
+const moods = [
+  { color: 'var(--sticker-violet)', icon: outcomes.waiting, tilt: -4 },
+  { color: 'var(--sticker-pink)', icon: outcomes.failed, tilt: 5 },
+  { color: 'var(--sticker-yellow)', icon: outcomes.undone, tilt: -7 },
+  { color: 'var(--sticker-green)', icon: outcomes.done, tilt: -2 },
+]
+
+const groupColors: Record<string, string> = { Actions: 'var(--sticker-yellow)', Forms: 'var(--sticker-violet)', Lists: 'var(--sticker-blue)', Feedback: 'var(--sticker-pink)', Charts: 'var(--sticker-green)', Dashboard: 'var(--sticker-lime)' }
+
+/** "state" is a sticker that loads, fails, gets undone and succeeds, once. Pressing it goes on. */
+function Headline() {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    // Under five seconds in all, so it needs no pause button, and it leaves the cards below to move alone.
+    if (i === moods.length - 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = setTimeout(() => setI(i + 1), 1500)
+    return () => clearTimeout(timer)
+  }, [i])
+  const { color, icon, tilt } = moods[i]!
+
+  return (
+    <h1 aria-label="Every state, already designed." className="text-[clamp(2.75rem,6vw,4.5rem)] leading-[1.2] font-semibold tracking-[-0.04em]">
+      <span aria-hidden="true">
+        <span className="inline-block">Every</span>{' '}
+        <span className="inline-block"><button type="button" tabIndex={-1} onClick={() => setI((i + 1) % moods.length)} style={{ backgroundColor: color, rotate: `${tilt}deg` }} className="inline-flex items-center gap-[0.18em] rounded-[0.3em] px-[0.22em] leading-[1.1] text-neutral-950 motion-safe:transition-[rotate,background-color,scale] motion-safe:duration-500 motion-safe:ease-spring hover:scale-110 active:scale-95">
+          <span key={i} className="swap inline-flex">
+            <Icon path={icon} className={`size-[0.62em] stroke-3 ${i === 0 ? 'motion-safe:animate-spin' : 'drawn'}`} />
+          </span>
+          state,
+        </button></span>
+        <span className="block">already designed.</span>
+      </span>
+    </h1>
+  )
+}
+
+function Section({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="pt-24 sm:pt-32">
+      <div className="mb-10 text-center">
+        <h2 id={id} className="text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
+        <p className="mt-3 text-pretty text-muted-foreground">{text}</p>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+function Overview() {
+  return (
+    <div className="flex flex-col items-center pt-8 text-center">
+      <Headline />
+      <p className="mt-5 text-lg text-pretty text-muted-foreground">{names.length} React components for actions that can wait, fail or be undone.</p>
+      <div className="mt-11 mb-5 flex flex-wrap justify-center gap-x-3 gap-y-9">
+        <a href="#components" className={cn(buttonClass, 'group btn-solid h-10 rounded-full border-0 px-5 hover:brightness-110')}>
+          Browse components
+          <Icon path="m6 9 6 6 6-6" className="transition-[translate] duration-200 ease-out group-hover:translate-y-0.5" />
+        </a>
+        <AgentPromptButton text={() => agentPrompt(names)} />
+      </div>
+      <div className="w-full text-left">
+        <Showcase />
+      </div>
+
+      <div className="w-full text-left">
+        <Section id="alive" title="Try them live." text="A release tool built from these components. Set its server to Fails, then publish.">
+          <Stage />
+        </Section>
+        <Section id="whole" title="Or a whole dashboard." text="Charts, table, filters, board and menus, all from here. Everything in it works.">
+          <div className="flex justify-center">
+            <a href="/dashboard" className={cn(buttonClass, 'group btn-solid h-10 rounded-full border-0 px-5 hover:brightness-110')}>
+              Open the dashboard
+              <Icon path="m9 6 6 6-6 6" className="transition-[translate] duration-200 ease-out group-hover:translate-x-0.5" />
+            </a>
+          </div>
+        </Section>
+        <Section id="components" title="All components." text="Grouped by what you need them for.">
+          <ul className="grid gap-3 @xl:grid-cols-2">
+            {grouped.map((group) => (
+              <li key={group.title} className="rounded-3xl bg-panel">
+                <a href={`/${group.names[0]}`} className="group flex h-full flex-col rounded-3xl p-5 transition-colors duration-200 hover:bg-accent sm:p-6">
+                  {/* A handful of what is inside. It stays this size however many there are. */}
+                  <span aria-hidden="true" className="mb-8 flex">
+                    {group.names.slice(0, 4).map((name, i) => (
+                      <span key={name} style={{ rotate: `${[-8, 5, -4, 7][i]}deg`, backgroundColor: groupColors[group.title] }} className="grid size-12 place-items-center rounded-2xl text-neutral-950 ring-3 ring-panel not-first:-ml-2 transition-shadow duration-200 group-hover:ring-accent">
+                        <Icon path={catalog[name]!.icon} className="size-5" />
+                      </span>
+                    ))}
+                  </span>
+                  <span className="mt-auto flex items-baseline justify-between gap-4">
+                    <span className="text-lg font-medium tracking-tight">{group.title}</span>
+                    <span className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+                      {group.names.length} components
+                      <Icon path="m9 6 6 6-6 6" className="size-3.5 transition-[translate] duration-200 ease-out group-hover:translate-x-0.5" />
+                    </span>
+                  </span>
+                  <span className="mt-1 text-sm text-muted-foreground">{group.text}</span>
+                  <span className="mt-4 border-t pt-4 text-sm text-pretty">
+                    {group.names.slice(0, 3).map((name) => catalog[name]!.title).join(', ')}
+                    {group.names.length > 3 && <span className="text-muted-foreground"> and {group.names.length - 3} more</span>}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Section>
+        <Section id="install" title="Install everything." text="One command. The code is copied into your project, so you can change it.">
+          <Install />
+        </Section>
+        <footer className="mt-24 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-6 text-sm sm:mt-32">
+          <span className="mr-auto"><Logo /></span>
+          {[['/setup', 'Setup'], ['#components', 'All components'], ['/examples', 'Examples'], [repo, 'GitHub'], [`${repo}/blob/main/LICENSE`, 'MIT License']].map(([href, label]) => (
+            <a key={href} href={href} className="rounded py-2 text-muted-foreground transition-colors hover:text-foreground pointer-coarse:py-3">{label}</a>
+          ))}
+        </footer>
+      </div>
+    </div>
+  )
+}
+
+function NavLink({ href, icon, current, children }: { href: string; icon: string; current: boolean; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      aria-current={current ? 'page' : undefined}
+      className="flex h-8 items-center gap-3 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-[current]:bg-card aria-[current]:shadow-card aria-[current]:font-medium aria-[current]:text-foreground pointer-coarse:h-11"
+    >
+      <Icon path={icon} />
+      {children}
+    </a>
+  )
+}
+
+function Logo() {
+  return (
+    <a href="/" className="group flex h-9 shrink-0 items-center gap-1.5 rounded px-2 font-semibold tracking-tight whitespace-nowrap pointer-coarse:h-11">
+      {/* A sticker like the one in the headline. It straightens under the pointer. */}
+      <span className="-rotate-6 rounded-md bg-(--sticker-violet) px-1.5 leading-6 text-neutral-950 group-hover:rotate-0 motion-safe:transition-[rotate] motion-safe:duration-400 motion-safe:ease-spring">Tilt</span>{' '}
+      UI
+    </a>
+  )
+}
+
+const searchKeys = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘ K' : 'Ctrl K'
+
+/** Ctrl K or the button. It opens on the groups; type a name, then Enter opens the first match. */
+function Search({ name }: { name?: string }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState('')
+  const wanted = query.trim().toLowerCase()
+  // A group finds everything in it. Matches in the title go first.
+  const found = [
+    ...names.filter((name) => catalog[name]!.title.toLowerCase().includes(wanted)),
+    ...names.filter((name) => !catalog[name]!.title.toLowerCase().includes(wanted) && catalog[name]!.group.toLowerCase().includes(wanted)),
+  ]
+  const foundPages = pages.filter((page) => page.id.startsWith(wanted))
+  const open = () => {
+    if (!dialog.current!.open) dialog.current!.showModal()
+  }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return
+      // A command menu on the page got it first.
+      if (event.defaultPrevented) return
+      event.preventDefault()
+      open()
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={name ? `Search components, now on ${titleOf(name)}` : 'Search components'}
+        aria-keyshortcuts="Control+K Meta+K"
+        onClick={open}
+        className={cn('flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border bg-background px-3 text-sm text-muted-foreground transition-colors hover:border-input hover:text-foreground pointer-coarse:h-11', name && 'lg:order-last lg:basis-full lg:rounded-lg lg:bg-card')}
+      >
+        <Icon path="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5" />
+        {/* Small screens have no list at the side, so this says where you are. */}
+        {name && <span className="truncate font-medium text-foreground lg:hidden">{titleOf(name)}</span>}
+        <span className={name ? 'max-lg:hidden' : 'max-sm:hidden'}>Search</span>
+        <kbd className="ml-auto font-mono text-xs whitespace-nowrap max-md:hidden">{searchKeys}</kbd>
+      </button>
+      <dialog
+        ref={dialog}
+        aria-label="Search components"
+        onClose={() => setQuery('')}
+        onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
+        className="mx-auto mt-24 mb-auto w-[min(28rem,calc(100%-1.5rem))] rounded-2xl bg-popover text-foreground shadow-float backdrop:bg-black/50"
+      >
+        <form
+          className="p-2"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const first = foundPages[0]?.id ?? found[0]
+            if (!wanted || !first) return
+            dialog.current!.close()
+            navigate(`/${first}`)
+          }}
+        >
+          <input ref={input} autoFocus aria-label="Component name" placeholder="Search components…" autoComplete="off" value={query} onChange={(event) => setQuery(event.target.value)} className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring" />
+          <ul className="mt-2 max-h-[50dvh] overflow-y-auto">
+            {foundPages.map((page) => (
+              <li key={page.id}>
+                <a href={`/${page.id}`} aria-current={name === page.id ? 'page' : undefined} onClick={() => dialog.current!.close()} className="flex items-center gap-3.5 rounded-xl p-2.5 transition-colors hover:bg-accent">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg border bg-card shadow-xs"><Icon path={page.icon} /></span>
+                  <span>
+                    <span className="block text-sm font-medium">{page.title}</span>
+                    <span className="block text-xs leading-5 text-muted-foreground">{page.text}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+            {!wanted && grouped.map((group) => (
+              <li key={group.title}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery(group.title)
+                    // Selected once it is in the field, so the next key replaces it.
+                    requestAnimationFrame(() => input.current?.select())
+                  }}
+                  className="flex w-full items-center gap-3.5 rounded-xl p-2.5 text-left transition-colors hover:bg-accent"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg border bg-card shadow-xs"><Icon path={catalog[group.names[0]!]!.icon} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{group.title}</span>
+                    <span className="block text-xs leading-5 text-muted-foreground">{group.text}</span>
+                  </span>
+                  <span className="text-xs text-muted-foreground tabular-nums">{group.names.length}</span>
+                </button>
+              </li>
+            ))}
+            {wanted && found.map((n) => (
+              <li key={n}>
+                <a href={`/${n}`} aria-current={n === name ? 'page' : undefined} onClick={() => dialog.current!.close()} className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-accent aria-[current]:font-medium pointer-coarse:h-11">
+                  <Icon path={catalog[n]!.icon} />
+                  {catalog[n]!.title}
+                  <span className="ml-auto text-xs font-normal text-muted-foreground">{catalog[n]!.group}</span>
+                </a>
+              </li>
+            ))}
+            {!found.length && !foundPages.length && <li className="px-3 py-2 text-sm text-muted-foreground">No component with that name.</li>}
+          </ul>
+        </form>
+      </dialog>
+    </>
+  )
+}
+
+/** Logo, search and theme, always in view: a bar that floats at the top. On a component, wide screens get it at the side with the full list. */
+function Header({ name, page }: { name?: string; page: string }) {
+  const nav = useRef<HTMLElement>(null)
+  // The one that is open may be further down the list than fits.
+  useEffect(() => {
+    nav.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [name])
+  return (
+    <header className={cn('sticky top-3 z-40 mx-auto w-[min(32rem,calc(100%-1.5rem))]', name && 'lg:top-0 lg:mx-0 lg:flex lg:h-dvh lg:w-auto lg:flex-col lg:p-5')}>
+      <div className={cn('flex h-14 items-center gap-1.5 rounded-full bg-popover px-2.5 shadow-float', name && 'lg:h-auto lg:flex-wrap lg:justify-between lg:gap-y-3 lg:rounded-none lg:bg-transparent lg:px-0 lg:shadow-none')}>
+        <Logo />
+        {!name && (
+          <nav aria-label="Site" className="mr-1 flex shrink-0">
+            {[['setup', 'Docs'], ['examples', 'Examples']].map(([id, label]) => (
+              <a key={id} href={`/${id}`} aria-current={id === page ? 'page' : undefined} className="flex h-9 items-center rounded-full px-2.5 text-sm font-medium transition-colors hover:bg-secondary aria-[current]:bg-secondary pointer-coarse:h-11">{label}</a>
+            ))}
+          </nav>
+        )}
+        <Search name={name} />
+        <div className="flex shrink-0 items-center">
+          <a href={repo} aria-label="GitHub" className={cn('grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground pointer-coarse:size-11', !name && 'max-sm:hidden')}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-4.5"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" /></svg>
+          </a>
+          <ThemeButton />
+        </div>
+      </div>
+      {name && (
+        <nav ref={nav} aria-label="Main" className="-m-1 mt-3 min-h-0 overflow-y-auto p-1 [scrollbar-color:var(--color-input)_transparent] max-lg:hidden">
+          <NavLink href="/" icon="M4 11l8-7 8 7v9h-5v-6H9v6H4z" current={false}>Overview</NavLink>
+          {pages.map((page) => <NavLink key={page.id} href={`/${page.id}`} icon={page.icon} current={name === page.id}>{page.title}</NavLink>)}
+          {grouped.map((group) => (
+            <section key={group.title} aria-labelledby={`side-${group.title}`} className="mt-4">
+              <h2 id={`side-${group.title}`} className="px-2.5 pb-1.5 text-xs font-medium text-muted-foreground">{group.title}</h2>
+              {group.names.map((n) => <NavLink key={n} href={`/${n}`} icon={catalog[n]!.icon} current={n === name}>{catalog[n]!.title}</NavLink>)}
+            </section>
+          ))}
+        </nav>
+      )}
+    </header>
+  )
+}
+
+export default function App() {
+  const route = useRoute()
+  const hash = route[0]!
+  const dashboard = hash === 'dashboard'
+  const name = hash === 'setup' || Object.hasOwn(catalog, hash) ? hash : undefined
+
+  // The page behind the address: every section of the landing is the same one.
+  const page = name ?? (dashboard || hash === 'examples' ? hash : '')
+  const shown = useRef(page)
+  useEffect(() => {
+    document.title = meta(hash).title
+    // A link can also name a section: #undo-list/props, or #components on the landing.
+    const section = document.getElementById(location.hash.slice(1))
+    // Within a page it glides, as the CSS says. A new page is just there.
+    if (section) section.scrollIntoView({ behavior: shown.current === page ? 'auto' : 'instant' })
+    else if (shown.current !== page) scrollTo({ top: 0, behavior: 'instant' })
+    shown.current = page
+  }, [name, hash, page, dashboard])
+
+  if (dashboard) return <Suspense><DashboardApp /></Suspense>
+  return (
+    <div className={cn('overflow-x-clip pt-3', name && 'lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:pt-0')}>
+      <Header name={name} page={hash} />
+      <main className={`@container min-w-0 px-4 pt-6 pb-6 sm:px-6 lg:px-8 ${name ? 'min-h-[calc(100dvh-4.25rem)] lg:min-h-dvh lg:border-l lg:pt-5' : 'mx-auto max-w-6xl'}`}>
+        {hash === 'examples' ? <ExamplesPage /> : !name ? <Overview /> : name === 'setup' ? <SetupPage /> : <ComponentPage key={name} name={name} />}
+      </main>
+    </div>
+  )
+}
