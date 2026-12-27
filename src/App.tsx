@@ -109,13 +109,13 @@ function Overview() {
       </div>
 
       <div className="w-full text-left">
-        <Section id="states" title="Built for when it fails." text="Set the server to Fails, then archive, type or save." left>
+        <Section id="states" title="Errors and undo." text="Set the server to Fails, then archive, type or save." left>
           <div className="mb-4"><ServerTabs /></div>
           <div className="grid gap-3 @3xl:grid-cols-3">
             {['undo-list', 'autosave-field', 'action-button'].map((name) => <Live key={name} name={name} />)}
           </div>
         </Section>
-        <Section id="odd" title="And some you won’t expect." text="Drag them, flick them, point at them." left>
+        <Section id="odd" title="Galleries and previews." text="Drag the photos, or point at a name." left>
           <div className="grid gap-3 @3xl:grid-cols-2">
             <Live name="photo-tunnel" plain className="@3xl:col-span-2" />
             <Live name="photo-orbit" plain />
