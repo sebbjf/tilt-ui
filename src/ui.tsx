@@ -58,11 +58,6 @@ export const installCommand = (...names: string[]) => `npx shadcn@latest add ${n
 /** What stands in for `npx` with each package manager. */
 export const runners: Record<string, string> = { npm: 'npx', pnpm: 'pnpm dlx', yarn: 'yarn dlx', bun: 'bunx' }
 
-export const agentPrompt = (names: string[]) => `Add Tilt UI components to this project. They are React components for actions that can wait, fail or be undone.
-The project needs React, Tailwind 4 and shadcn. Install only the ones it needs:
-${names.map((name) => `- ${installCommand(name)}`).join('\n')}
-Then replace the matching buttons, lists and inputs, and keep the project's own tokens and copy.`
-
 export function CopyButton({ text, children, className }: { text: () => string; children: ReactNode; className?: string }) {
   return (
     <ActionButton variant="secondary" action={() => navigator.clipboard.writeText(text())} pendingText="Copying" successText="Copied" errorText="Try again" className={className}>

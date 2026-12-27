@@ -1,14 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Showcase } from './showcase'
-import { catalog, grouped, names } from './catalog'
+import { agentPrompt, catalog, grouped, names } from './catalog'
 import { ComponentPage } from './component-page'
 import { ExamplesPage } from './examples-page'
 import { Install } from './install'
 import { AgentPromptButton } from './logos'
 import { SetupPage } from './setup-page'
 import { Stage } from './stage'
-import { agentPrompt, buttonClass, Icon, outcomes, ThemeButton } from './ui'
+import { buttonClass, Icon, outcomes, ThemeButton } from './ui'
 import { navigate, useRoute } from './router'
 import { meta } from './seo'
 
@@ -84,7 +84,7 @@ function Overview() {
           Browse components
           <Icon path="m6 9 6 6 6-6" className="transition-[translate] duration-200 ease-out group-hover:translate-y-0.5" />
         </a>
-        <AgentPromptButton text={() => agentPrompt(names)} />
+        <AgentPromptButton text={agentPrompt} />
       </div>
       <div className="w-full text-left">
         <Showcase />

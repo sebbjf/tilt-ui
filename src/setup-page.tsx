@@ -1,9 +1,9 @@
 // The first page of the docs: what a project needs before its first component.
 import { useState } from 'react'
-import { catalog, names } from './catalog'
+import { agentPrompt, catalog, names } from './catalog'
 import { Code, OnThisPage, Section } from './component-page'
 import { RunnerTabs, ToolCards } from './logos'
-import { agentPrompt, buttonClass, Command, CopyButton, Icon, installCommand, runners, Tabs } from './ui'
+import { buttonClass, Command, CopyButton, Icon, installCommand, runners, Tabs } from './ui'
 
 const sections = ['What you need', 'Set up shadcn', 'Add a component', 'Use it', 'Colours', 'With an agent']
 
@@ -72,7 +72,7 @@ export function SetupPage() {
 
         <Section name="setup" title="With an agent">
           <p className={`mb-4 ${note}`}>This prompt lists every component and lets your agent install only the ones your project needs.</p>
-          <CopyButton text={() => agentPrompt(names)}>Copy prompt for your agent</CopyButton>
+          <CopyButton text={agentPrompt}>Copy prompt for your agent</CopyButton>
         </Section>
 
         <a href={`/${first}`} className={`${buttonClass} mt-14`}>
