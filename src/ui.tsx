@@ -1,8 +1,8 @@
 // Page-only pieces. The library itself lives in components/ui.
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useSyncExternalStore, type ReactNode } from 'react'
 import { ActionButton } from '@/components/ui/action-button'
 import { cn } from '@/lib/utils'
-import { networks, setNetwork } from './fake-server'
+import { getNetwork, networks, onNetwork, setNetwork } from './fake-server'
 
 export function Icon({ path, className }: { path: string; className?: string }) {
   return (
@@ -102,12 +102,14 @@ export function Highlight({ code }: { code: string }) {
 
 /** A few choices side by side. */
 export function Tabs({ label, options, logos, value, onChange }: { label: string; options: string[]; logos?: Record<string, string>; value: string; onChange: (value: string) => void }) {
+  // Its own, so two of the same on a page do not share one choice.
+  const name = useId()
   return (
     <fieldset className="glide inline-flex gap-1 rounded-xl bg-secondary p-1 dark:bg-panel">
       <legend className="sr-only">{label}</legend>
       {options.map((option) => (
         <label key={option} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-transparent px-2 py-1.5 sm:px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground has-checked:border-border has-checked:bg-card has-checked:text-foreground has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-ring pointer-coarse:py-3">
-          <input type="radio" name={label} checked={option === value} onChange={() => onChange(option)} className="sr-only" />
+          <input type="radio" name={name} checked={option === value} onChange={() => onChange(option)} className="sr-only" />
           {logos?.[option] && <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-3.5 shrink-0"><path d={logos[option]} /></svg>}
           {option}
         </label>
@@ -118,12 +120,10 @@ export function Tabs({ label, options, logos, value, onChange }: { label: string
 
 /** Makes the pretend server slow or broken, for the demos around it. */
 export function ServerTabs() {
-  const [network, choose] = useState(networks[0]!)
-  useEffect(() => {
-    setNetwork(network)
-    return () => setNetwork(networks[0]!)
-  }, [network])
-  return <Tabs label="Server" options={networks} value={network} onChange={choose} />
+  const network = useSyncExternalStore(onNetwork, getNetwork, () => networks[0]!)
+  // Leaving the page puts it back to working.
+  useEffect(() => () => setNetwork(networks[0]!), [])
+  return <Tabs label="Server" options={networks} value={network} onChange={setNetwork} />
 }
 
 // Initials, not faces: the people in the examples are made up.

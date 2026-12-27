@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { catalog, featured } from './catalog'
 import { Icon } from './ui'
 
-const colors: Record<string, string> = { 'undo-list': 'var(--sticker-blue)', 'photo-folder': 'var(--sticker-yellow)', 'prompt-box': 'var(--sticker-violet)', 'hold-button': 'var(--sticker-pink)', 'status-pill': 'var(--sticker-lime)', 'file-queue': 'var(--sticker-green)' }
+const colors: Record<string, string> = { 'photo-folder': 'var(--sticker-yellow)', 'nest-switch': 'var(--sticker-blue)', 'prompt-box': 'var(--sticker-violet)', 'hold-button': 'var(--sticker-pink)', 'status-pill': 'var(--sticker-lime)', 'file-queue': 'var(--sticker-green)' }
 
 export function Showcase() {
   const [index, setIndex] = useState(0)
