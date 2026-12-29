@@ -42,4 +42,4 @@ Then use them where they replace the project's own buttons, lists and inputs:
 ${rules}`
 
 /** At the top of the landing, in this order. Each needs a `dare`. */
-export const featured = ['photo-folder', 'nest-switch', 'prompt-box', 'hold-button', 'status-pill', 'file-queue']
+export const featured = ['hold-button', 'nest-switch', 'prompt-box', 'photo-folder','status-pill', 'file-queue']

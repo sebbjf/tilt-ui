@@ -96,7 +96,7 @@ function Overview() {
   return (
     <div className="flex flex-col items-center pt-8 text-center">
       <Headline />
-      <p className="mt-5 text-lg text-pretty text-muted-foreground">{names.length} React components for actions that can wait, fail or be undone.</p>
+      <p className="mt-5 text-lg text-pretty text-muted-foreground">AI can generate the action. Tilt makes it safe to take.</p>
       <div className="mt-11 mb-5 flex flex-wrap justify-center gap-x-3 gap-y-9">
         <a href="#components" className={cn(buttonClass, 'group btn-solid h-10 rounded-full border-0 px-5 hover:brightness-110')}>
           Browse components
