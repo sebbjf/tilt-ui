@@ -9,7 +9,7 @@ const site = (process.env.SITE_URL || 'https://tilt.sebastianjf.com').replace(/\
 
 const template = readFileSync('dist/index.html', 'utf8')
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
-const pages = ['', 'setup', 'components', 'examples', 'dashboard', 'dashboard/orders', 'dashboard/tasks', 'dashboard/status', ...names]
+const pages = ['', 'setup', 'components', 'examples', 'releases', 'dashboard', 'dashboard/orders', 'dashboard/tasks', 'dashboard/status', ...names]
 // The dashboard sections share one description, so only the first is offered to search engines.
 const indexed = pages.filter((page) => !page.startsWith('dashboard/'))
 

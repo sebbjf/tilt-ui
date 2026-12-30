@@ -11,6 +11,8 @@ import { AgentPromptButton } from './logos'
 import { SetupPage } from './setup-page'
 import { Stage } from './stage'
 import { buttonClass, Icon, outcomes, ServerTabs, ThemeButton } from './ui'
+import { latest } from './releases'
+import { ReleasesPage } from './releases-page'
 import { navigate, useRoute } from './router'
 import { meta } from './seo'
 
@@ -24,6 +26,7 @@ const DashboardApp = lazy(() => import('./dashboard-app').then((module) => ({ de
 const pages = [
   { id: 'setup', title: 'Setup', text: 'Get your project ready, once.', icon: 'M4 17l6-5-6-5M12 19h8' },
   { id: 'components', title: 'Components', text: 'All of them, live.', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { id: 'releases', title: 'Versions', text: 'What changed, and the older ones.', icon: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' },
   { id: 'examples', title: 'Examples', text: 'Whole screens made of these.', icon: 'M4 5h16v14H4zM4 10h16M10 10v9' },
 ]
 const titleOf = (name: string) => catalog[name]?.title ?? pages.find((page) => page.id === name)!.title
@@ -149,7 +152,7 @@ function Overview() {
         </Section>
         <footer className="mt-24 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-6 text-sm sm:mt-32">
           <span className="mr-auto"><Logo /></span>
-          {[['/setup', 'Setup'], ['/components', 'All components'], ['/examples', 'Examples'], [repo, 'GitHub'], [`${repo}/blob/main/LICENSE`, 'MIT License']].map(([href, label]) => (
+          {[['/setup', 'Setup'], ['/components', 'All components'], ['/examples', 'Examples'], ['/releases', 'Versions'], [repo, 'GitHub'], [`${repo}/blob/main/LICENSE`, 'MIT License']].map(([href, label]) => (
             <a key={href} href={href} className="rounded py-2 text-muted-foreground transition-colors hover:text-foreground pointer-coarse:py-3">{label}</a>
           ))}
         </footer>
@@ -304,6 +307,7 @@ function Header({ name, page }: { name?: string; page: string }) {
     <header className={cn('sticky top-3 z-40 mx-auto w-[min(38rem,calc(100%-1.5rem))]', name && 'lg:top-0 lg:mx-0 lg:flex lg:h-dvh lg:w-auto lg:flex-col lg:p-5')}>
       <div className={cn('flex h-14 items-center gap-1.5 rounded-full bg-popover px-2.5 shadow-float', name && 'lg:h-auto lg:flex-wrap lg:justify-between lg:gap-y-3 lg:rounded-none lg:bg-transparent lg:px-0 lg:shadow-none')}>
         <Logo />
+        <a href="/releases" aria-label={`Version ${latest}, see all versions`} className="-ml-1.5 rounded-full border px-1.5 font-mono text-xs leading-5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground max-sm:hidden">v{latest}</a>
         {!name && (
           <nav aria-label="Site" className="mr-1 flex shrink-0">
             {[['setup', 'Docs'], ['components', 'Components'], ['examples', 'Examples']].map(([id, label]) => (
@@ -342,7 +346,7 @@ export default function App() {
   const name = hash === 'setup' || Object.hasOwn(catalog, hash) ? hash : undefined
 
   // The page behind the address: every section of the landing is the same one.
-  const page = name ?? (dashboard || hash === 'examples' || hash === 'components' ? hash : '')
+  const page = name ?? (dashboard || hash === 'examples' || hash === 'components' || hash === 'releases' ? hash : '')
   const shown = useRef(page)
   useEffect(() => {
     document.title = meta(hash).title
@@ -359,7 +363,7 @@ export default function App() {
     <div className={cn('overflow-x-clip pt-3', name && 'lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:pt-0')}>
       <Header name={name} page={hash} />
       <main className={`@container min-w-0 px-4 pt-6 pb-6 sm:px-6 lg:px-8 ${name ? 'min-h-[calc(100dvh-4.25rem)] lg:min-h-dvh lg:border-l lg:pt-5' : 'mx-auto max-w-6xl'}`}>
-        {hash === 'components' ? <ComponentsPage /> : hash === 'examples' ? <ExamplesPage /> : !name ? <Overview /> : name === 'setup' ? <SetupPage /> : <ComponentPage key={name} name={name} />}
+        {hash === 'components' ? <ComponentsPage /> : hash === 'examples' ? <ExamplesPage /> : hash === 'releases' ? <ReleasesPage /> : !name ? <Overview /> : name === 'setup' ? <SetupPage /> : <ComponentPage key={name} name={name} />}
       </main>
     </div>
   )
