@@ -1,11 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { Showcase } from './showcase'
-import { agentPrompt, catalog, grouped, names } from './catalog'
+import { agentPrompt, catalog, featured, grouped, names } from './catalog'
 import { ComponentPage } from './component-page'
 import { ComponentsPage } from './components-page'
 import { ExamplesPage } from './examples-page'
 import { Install } from './install'
+import { Compare } from './landing'
 import { Live } from './live'
 import { AgentPromptButton } from './logos'
 import { SetupPage } from './setup-page'
@@ -89,11 +89,14 @@ function Overview() {
         </a>
         <AgentPromptButton text={agentPrompt} />
       </div>
-      <div className="w-full text-left">
-        <Showcase />
+      <div className="mt-6 w-full gap-3 text-left @2xl:columns-2 @4xl:columns-3">
+        {featured.map((name) => <Live key={name} name={name} plain className="swap mb-3 break-inside-avoid" />)}
       </div>
 
       <div className="w-full text-left">
+        <Section id="twice" title="Press both three times." text="Your agent can write the button. Tilt covers what happens while it waits.">
+          <Compare />
+        </Section>
         <Section id="states" title="Errors and undo." text="Set the server to Fails, then archive, type or save." left>
           <div className="mb-4"><ServerTabs /></div>
           <div className="grid gap-3 @3xl:grid-cols-3">

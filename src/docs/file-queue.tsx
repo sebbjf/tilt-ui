@@ -21,7 +21,6 @@ const props: Props<FileQueueProps, ComponentProps<'div'>> = {
 export const doc: Doc = {
   group: 'Forms',
   title: 'File queue',
-  dare: 'Feed it files. Two at a time.',
   icon: 'M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
   text: 'Uploads two files at a time. Each one can be cancelled, retried or removed on its own.',
   waits: 'Progress on each file',

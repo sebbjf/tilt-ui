@@ -29,7 +29,6 @@ const props: Props<StatusPillProps, ComponentProps<'button'>> = {
 export const doc: Doc = {
   group: 'Feedback',
   title: 'Status pill',
-  dare: 'Pick the next step. The ring fills.',
   icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8a4 4 0 0 0 0-8z',
   text: 'A status whose ring fills as the work moves along. Press one, pick the next step and watch it change shape.',
   waits: 'Changes before the server',

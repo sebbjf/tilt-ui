@@ -20,7 +20,6 @@ const props: Props<NestSwitchProps, ComponentProps<'fieldset'>> = {
 export const doc: Doc = {
   group: 'Actions',
   title: 'Nest switch',
-  dare: 'Pick a side. It unfolds.',
   icon: 'M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6zM16 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   text: 'A switch where one side unfolds into two more. The second choice only shows up when it is needed.',
   waits: 'Changes before the server',
@@ -39,7 +38,7 @@ export const doc: Doc = {
   ]}
   onChange={(id) => openPanel(id)}
 />`,
-  Demo: () => <NestSwitch label="Where to" options={start} defaultValue="explore" onChange={request} className="mx-auto max-w-sm" />,
+  Demo: () => <NestSwitch label="Where to" options={start} defaultValue="explore" onChange={request} className="mx-auto w-full max-w-sm" />,
   props,
   rest: 'It also takes every prop of a fieldset, such as disabled.',
   examples: [

@@ -18,7 +18,6 @@ const props: Props<UndoListProps> = {
 export const doc: Doc = {
   group: 'Lists',
   title: 'Undo list',
-  dare: 'Archive a few. Change your mind.',
   icon: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
   text: 'Rows leave at once and are archived later. One press of Undo brings them all back.',
   waits: 'Sends after 5 seconds',

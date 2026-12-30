@@ -62,7 +62,6 @@ const props: Props<PromptBoxProps> = {
 export const doc: Doc = {
   group: 'Forms',
   title: 'Prompt box',
-  dare: 'Send early. It waits for the files.',
   icon: 'M4 5h16v9H4zM5 18h3M11 18h3M17 18h2',
   text: 'A place to write, with a tray of files. Press send before they are up and it goes by itself when the last one lands.',
   waits: 'Sends when the files are up',

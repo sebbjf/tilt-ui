@@ -30,7 +30,6 @@ const props: Props<PhotoFolderProps, ComponentProps<'div'>> = {
 export const doc: Doc = {
   group: 'Lists',
   title: 'Photo folder',
-  dare: 'Peek inside. It drops open.',
   icon: 'M3 19V6.5A1.5 1.5 0 0 1 4.500 5H9l2.500 3h8A1.500 1.500 0 0 1 21 9.500V19zM8 15l2.500-2.500L13 15l1.500-1.500L17 16',
   text: 'A folder that leans towards you and drops open on its photos. They are only fetched when somebody looks inside.',
   waits: 'Each photo has its place',
