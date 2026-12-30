@@ -10,7 +10,7 @@ const others: Record<string, { title: string; description: string }> = {
   setup: { title: 'Setup · Tilt UI', description: 'Set up React, Tailwind CSS 4 and shadcn, then add each Tilt UI component with one command.' },
   components: { title: 'Components · Tilt UI', description: 'Every Tilt UI component, live. Filter by group, then make the server slow or broken and see what each one does.' },
   examples: { title: 'Examples · Tilt UI', description: 'Whole screens built from Tilt UI components: a shop dashboard, an orders table and a task board.' },
-  releases: { title: 'Versions · Tilt UI', description: 'What changed in each version of Tilt UI, and how to see and install the older ones.' },
+  releases: { title: 'Versions · Tilt UI', description: 'What changed in each version of Tilt UI, and how to install the older ones.' },
   dashboard: { title: 'Dashboard · Tilt UI', description: 'A React shop dashboard built with Tilt UI: charts, a data table, filters, a task board and menus.' },
 }
 
