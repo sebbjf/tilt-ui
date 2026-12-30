@@ -73,6 +73,10 @@ export function SetupPage() {
         <Section name="setup" title="With an agent">
           <p className={`mb-4 ${note}`}>This prompt lists every component and lets your agent install only the ones your project needs.</p>
           <CopyButton text={agentPrompt}>Copy prompt for your agent</CopyButton>
+          <p className={`mt-6 mb-4 ${note}`}>Or add the skill. Your agent then knows which component fits each action, and can audit your app for the ones that fail silently.</p>
+          <Command text={run('npx skills add sebbjf/tilt-ui')} />
+          <p className={`mt-6 mb-4 ${note}`}>For the shadcn MCP server, add the registry to <code className="font-mono text-[0.8125rem] text-foreground">components.json</code>.</p>
+          <Code code={`"registries": {\n  "@tilt": "${location.origin}/r/{name}.json"\n}`} />
         </Section>
 
         <a href={`/${first}`} className={`${buttonClass} mt-14`}>

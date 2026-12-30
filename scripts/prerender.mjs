@@ -9,7 +9,7 @@ const site = (process.env.SITE_URL || 'https://tilt.sebastianjf.com').replace(/\
 
 const template = readFileSync('dist/index.html', 'utf8')
 const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
-const pages = ['', 'setup', 'examples', 'dashboard', 'dashboard/orders', 'dashboard/tasks', 'dashboard/status', ...names]
+const pages = ['', 'setup', 'components', 'examples', 'dashboard', 'dashboard/orders', 'dashboard/tasks', 'dashboard/status', ...names]
 // The dashboard sections share one description, so only the first is offered to search engines.
 const indexed = pages.filter((page) => !page.startsWith('dashboard/'))
 
@@ -45,6 +45,13 @@ writeFileSync('dist/404.html', html('', '').replace('<title>', '<meta name="robo
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`)
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((page) => `  <url><loc>${site}/${page}</loc></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync('dist/llms.txt', `# Tilt UI\n\n> ${meta('').description}\n\nInstall one with \`npx shadcn@latest add ${site}/r/<name>.json\`.\n\n## Components\n\n${names.map((name) => `- [${name}](${site}/${name}): ${meta(name).description}`).join('\n')}\n`)
+
+// The index the shadcn CLI and its MCP server read to list what there is. No source in it: that is in each item.
+const items = names.map((name) => {
+  const { files } = JSON.parse(readFileSync(`dist/r/${name}.json`, 'utf8'))
+  return { name, type: 'registry:ui', title: meta(name).title.split(':')[0], description: meta(name).description, files: files.map(({ path, type }) => ({ path, type })) }
+})
+writeFileSync('dist/r/registry.json', JSON.stringify({ $schema: 'https://ui.shadcn.com/schema/registry.json', name: 'tilt', homepage: site, items }, null, 2))
 
 rmSync('dist-ssr', { recursive: true, force: true })
 console.log(`Prerendered ${pages.length} pages.`)

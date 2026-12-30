@@ -48,6 +48,22 @@ import { UndoList } from '@/components/ui/undo-list'
 <UndoList label="Inbox" defaultItems={messages} onCommit={(ids) => archive(ids)} />
 ```
 
+## For agents
+
+```bash
+npx skills add sebbjf/tilt-ui
+```
+
+The [skill](skills/tilt-ui/SKILL.md) tells your agent which component fits each action. Ask it to audit your app and it lists the actions that fail silently, can be sent twice or cannot be undone.
+
+For the shadcn MCP server, add the registry to `components.json`:
+
+```json
+"registries": {
+  "@tilt": "https://tilt.sebastianjf.com/r/{name}.json"
+}
+```
+
 ## What's inside
 
 | Group     | For example                                |

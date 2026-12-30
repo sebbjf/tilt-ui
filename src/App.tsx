@@ -3,8 +3,10 @@ import { cn } from '@/lib/utils'
 import { Showcase } from './showcase'
 import { agentPrompt, catalog, grouped, names } from './catalog'
 import { ComponentPage } from './component-page'
+import { ComponentsPage } from './components-page'
 import { ExamplesPage } from './examples-page'
 import { Install } from './install'
+import { Live } from './live'
 import { AgentPromptButton } from './logos'
 import { SetupPage } from './setup-page'
 import { Stage } from './stage'
@@ -21,6 +23,7 @@ const DashboardApp = lazy(() => import('./dashboard-app').then((module) => ({ de
 /** The pages that are not a component. */
 const pages = [
   { id: 'setup', title: 'Setup', text: 'Get your project ready, once.', icon: 'M4 17l6-5-6-5M12 19h8' },
+  { id: 'components', title: 'Components', text: 'All of them, live.', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
   { id: 'examples', title: 'Examples', text: 'Whole screens made of these.', icon: 'M4 5h16v14H4zM4 10h16M10 10v9' },
 ]
 const titleOf = (name: string) => catalog[name]?.title ?? pages.find((page) => page.id === name)!.title
@@ -74,24 +77,6 @@ function Section({ id, title, text, left, children }: { id: string; title: strin
   )
 }
 
-/** A live demo on a panel, with the way to its docs under it. */
-function Live({ name, className, plain }: { name: string; className?: string; plain?: boolean }) {
-  const { title, fails, Demo } = catalog[name]!
-  return (
-    <div className={cn('flex min-w-0 flex-col rounded-3xl bg-panel p-1.5', className)}>
-      {/* A container, like the panel on a docs page: wide demos measure themselves against it. */}
-      <div className="@container flex flex-1 flex-col justify-center overflow-clip rounded-[1.125rem] bg-card p-4"><Demo /></div>
-      <a href={`/${name}`} className="group flex items-center justify-between gap-3 rounded-2xl px-3.5 py-3">
-        <span className="font-medium tracking-tight">{title}</span>
-        <span className="flex items-center gap-1.5 text-right text-sm text-muted-foreground">
-          {plain || !fails ? 'Docs' : `If it fails: ${fails.toLowerCase()}`}
-          <Icon path="m9 6 6 6-6 6" className="size-3.5 shrink-0 transition-[translate] duration-200 ease-out group-hover:translate-x-0.5" />
-        </span>
-      </a>
-    </div>
-  )
-}
-
 function Overview() {
   return (
     <div className="flex flex-col items-center pt-8 text-center">
@@ -126,6 +111,7 @@ function Overview() {
           <Stage />
         </Section>
         <Section id="components" title="All components." text="Grouped by what you need them for." left>
+          <a href="/components" className={cn(buttonClass, 'mb-4 rounded-full px-5')}>See them all live</a>
           <ul className="grid gap-3 @xl:grid-cols-2">
             {grouped.map((group) => (
               <li key={group.title} className="rounded-3xl bg-panel">
@@ -160,7 +146,7 @@ function Overview() {
         </Section>
         <footer className="mt-24 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-6 text-sm sm:mt-32">
           <span className="mr-auto"><Logo /></span>
-          {[['/setup', 'Setup'], ['#components', 'All components'], ['/examples', 'Examples'], [repo, 'GitHub'], [`${repo}/blob/main/LICENSE`, 'MIT License']].map(([href, label]) => (
+          {[['/setup', 'Setup'], ['/components', 'All components'], ['/examples', 'Examples'], [repo, 'GitHub'], [`${repo}/blob/main/LICENSE`, 'MIT License']].map(([href, label]) => (
             <a key={href} href={href} className="rounded py-2 text-muted-foreground transition-colors hover:text-foreground pointer-coarse:py-3">{label}</a>
           ))}
         </footer>
@@ -317,8 +303,8 @@ function Header({ name, page }: { name?: string; page: string }) {
         <Logo />
         {!name && (
           <nav aria-label="Site" className="mr-1 flex shrink-0">
-            {[['setup', 'Docs'], ['examples', 'Examples']].map(([id, label]) => (
-              <a key={id} href={`/${id}`} aria-current={id === page ? 'page' : undefined} className="flex h-9 items-center rounded-full px-2.5 text-sm font-medium transition-colors hover:bg-secondary aria-[current]:bg-secondary pointer-coarse:h-11">{label}</a>
+            {[['setup', 'Docs'], ['components', 'Components'], ['examples', 'Examples']].map(([id, label]) => (
+              <a key={id} href={`/${id}`} aria-current={id === page ? 'page' : undefined} className={cn('flex h-9 items-center rounded-full px-2.5 text-sm font-medium transition-colors hover:bg-secondary aria-[current]:bg-secondary pointer-coarse:h-11', id === 'components' && 'max-sm:hidden')}>{label}</a>
             ))}
           </nav>
         )}
@@ -353,7 +339,7 @@ export default function App() {
   const name = hash === 'setup' || Object.hasOwn(catalog, hash) ? hash : undefined
 
   // The page behind the address: every section of the landing is the same one.
-  const page = name ?? (dashboard || hash === 'examples' ? hash : '')
+  const page = name ?? (dashboard || hash === 'examples' || hash === 'components' ? hash : '')
   const shown = useRef(page)
   useEffect(() => {
     document.title = meta(hash).title
@@ -370,7 +356,7 @@ export default function App() {
     <div className={cn('overflow-x-clip pt-3', name && 'lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:pt-0')}>
       <Header name={name} page={hash} />
       <main className={`@container min-w-0 px-4 pt-6 pb-6 sm:px-6 lg:px-8 ${name ? 'min-h-[calc(100dvh-4.25rem)] lg:min-h-dvh lg:border-l lg:pt-5' : 'mx-auto max-w-6xl'}`}>
-        {hash === 'examples' ? <ExamplesPage /> : !name ? <Overview /> : name === 'setup' ? <SetupPage /> : <ComponentPage key={name} name={name} />}
+        {hash === 'components' ? <ComponentsPage /> : hash === 'examples' ? <ExamplesPage /> : !name ? <Overview /> : name === 'setup' ? <SetupPage /> : <ComponentPage key={name} name={name} />}
       </main>
     </div>
   )
