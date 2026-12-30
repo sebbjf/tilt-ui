@@ -8,14 +8,14 @@ import { UndoList } from '@/components/ui/undo-list'
 import { request, sampleFiles, upload } from './fake-server'
 import { buttonClass, Icon } from './ui'
 
-export function SaveDemo() {
+export function SaveDemo({ action = request }: { action?: () => unknown }) {
   return (
     <div className="space-y-4">
       <label className="block text-sm font-medium">
         Display name
         <input defaultValue="Ada Moreno" autoComplete="off" className="mt-1.5 block h-10 w-full rounded-lg border border-input bg-card shadow-xs px-3 text-base font-normal outline-none transition-[box-shadow,border-color] duration-200 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 pointer-coarse:h-11 md:text-sm" />
       </label>
-      <ActionButton action={request} pendingText="Saving" successText="Saved" errorText="Try again" className="w-full">
+      <ActionButton action={action} pendingText="Saving" successText="Saved" errorText="Try again" className="w-full">
         Save changes
       </ActionButton>
     </div>

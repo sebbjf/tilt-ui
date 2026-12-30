@@ -19,6 +19,30 @@ export const outcomes = {
   undone: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
 }
 
+// One colour per state, the same everywhere: the headline sets the code and the landing's demos follow it.
+export const states = {
+  waiting: { color: 'var(--sticker-violet)', icon: outcomes.waiting },
+  failed: { color: 'var(--sticker-pink)', icon: outcomes.failed },
+  undone: { color: 'var(--sticker-yellow)', icon: outcomes.undone },
+  done: { color: 'var(--sticker-green)', icon: outcomes.done },
+}
+
+/** A small sticker. Its words and icon say the state too, not only the colour. */
+export function StateChip({ state, children, className }: { state: keyof typeof states; children: ReactNode; className?: string }) {
+  const { color, icon } = states[state]
+  return (
+    <span style={{ backgroundColor: color }} className={cn('inline-flex w-fit items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-neutral-950', className)}>
+      <Icon path={icon} className="size-3.5 stroke-3" />
+      {children}
+    </span>
+  )
+}
+
+// Artwork behind an app. Washed into the page's own colour: soft in both themes, and still apart from the app on it.
+const soft = (color: string, amount = 45) => `color-mix(in oklab, ${color} ${amount}%, var(--color-background))`
+export const art = (one: string, two: string, three: string) =>
+  `radial-gradient(90% 80% at 8% 0%, ${soft(one)}, transparent 65%), radial-gradient(70% 90% at 100% 40%, ${soft(two)}, transparent 65%), radial-gradient(60% 60% at 45% 100%, ${soft(three, 35)}, transparent 70%), ${soft(one, 18)}`
+
 export const buttonClass =
   'inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-input bg-card px-3.5 text-sm font-medium shadow-xs transition-[scale,box-shadow,background-color] duration-150 ease-out hover:bg-accent active:shadow-none motion-safe:active:scale-[0.97] pointer-coarse:h-11'
 

@@ -41,5 +41,3 @@ ${installCommand('all')}
 Then use them where they replace the project's own buttons, lists and inputs:
 ${rules}`
 
-/** At the top of the landing, in this order. */
-export const featured = ['photo-folder', 'hold-button', 'prompt-box', 'nest-switch', 'status-pill', 'file-queue']

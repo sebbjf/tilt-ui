@@ -1,22 +1,22 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { agentPrompt, catalog, featured, grouped, names } from './catalog'
+import { agentPrompt, catalog, grouped, names } from './catalog'
 import { ComponentPage } from './component-page'
 import { ComponentsPage } from './components-page'
 import { ExamplesPage } from './examples-page'
 import { Install } from './install'
-import { Compare } from './landing'
-import { Live } from './live'
+import { GroupPreview } from './group-preview'
+import { Compare, Failing } from './landing'
 import { AgentPromptButton } from './logos'
 import { SetupPage } from './setup-page'
+import { Showcase } from './showcase'
 import { Stage } from './stage'
-import { buttonClass, Icon, outcomes, ServerTabs, ThemeButton } from './ui'
+import { buttonClass, Command, Icon, installCommand, StateChip, states, ThemeButton } from './ui'
 import { latest } from './releases'
 import { ReleasesPage } from './releases-page'
 import { navigate, useRoute } from './router'
 import { meta } from './seo'
 
-// ponytail: the repo is not on GitHub yet. Change this if it gets another name.
 const repo = 'https://github.com/sebbjf/tilt-ui'
 
 // Its own file to download: only those who open it pay for it.
@@ -31,15 +31,13 @@ const pages = [
 ]
 const titleOf = (name: string) => catalog[name]?.title ?? pages.find((page) => page.id === name)!.title
 
-// The moods of "state", in the colours of the cards. It ends well.
+// The moods of "state", in the colours of the states. It ends well.
 const moods = [
-  { color: 'var(--sticker-violet)', icon: outcomes.waiting, tilt: -4 },
-  { color: 'var(--sticker-pink)', icon: outcomes.failed, tilt: 5 },
-  { color: 'var(--sticker-yellow)', icon: outcomes.undone, tilt: -7 },
-  { color: 'var(--sticker-green)', icon: outcomes.done, tilt: -2 },
+  { ...states.waiting, tilt: -4 },
+  { ...states.failed, tilt: 5 },
+  { ...states.undone, tilt: -7 },
+  { ...states.done, tilt: -2 },
 ]
-
-const groupColors: Record<string, string> = { Actions: 'var(--sticker-yellow)', Forms: 'var(--sticker-violet)', Lists: 'var(--sticker-blue)', Feedback: 'var(--sticker-pink)', Charts: 'var(--sticker-green)', Dashboard: 'var(--sticker-lime)' }
 
 /** "state" is a sticker that loads, fails, gets undone and succeeds, once. Pressing it goes on. */
 function Headline() {
@@ -68,86 +66,124 @@ function Headline() {
   )
 }
 
-function Section({ id, title, text, left, children }: { id: string; title: string; text: string; left?: boolean; children: ReactNode }) {
+// The title on one side and what it says on the other, or both centered. `big` is for the moments the page is about.
+function Section({ id, title, text, center, big, children }: { id: string; title: ReactNode; text: string; center?: boolean; big?: boolean; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="pt-24 sm:pt-32">
-      <div className={cn('mb-10', !left && 'text-center')}>
-        <h2 id={id} className="text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl">{title}</h2>
-        <p className="mt-3 text-pretty text-muted-foreground">{text}</p>
+      <div className={cn('mb-10', center ? 'text-center' : '@3xl:flex @3xl:items-end @3xl:justify-between @3xl:gap-12')}>
+        <h2 id={id} className={cn('text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl', big && 'text-4xl sm:text-6xl')}>{title}</h2>
+        <p className={cn('mt-3 text-pretty text-muted-foreground', !center && '@3xl:max-w-sm', big && 'sm:text-lg')}>{text}</p>
       </div>
       {children}
     </section>
   )
 }
 
+// A component, so the address is read while rendering: at build time there is none before that.
+function OneCommand() {
+  return <span className="mt-3 block"><Command text={installCommand('action-button')} /></span>
+}
+
+// Answers to what someone asks before adding it. Keep each one to what the repo shows.
+const questions: [string, ReactNode][] = [
+  ['Does it work with my shadcn setup?', 'Yes, if the project uses React, Tailwind CSS 4 and shadcn (a components.json). Files are copied to components/ui and use your shadcn tokens, dark mode included. Some also add a CSS variable or keyframe for their own motion.'],
+  ['Can I install just one?', <>Yes. Every component has its own command.<OneCommand /></>],
+  ['What dependencies does it add?', 'No npm packages. The components import React and the cn helper that shadcn sets up. Some bring a small hook file, copied along with them.'],
+  ['Is it accessible?', 'They are built for it: screen reader labels, keyboard support and reduced motion, with each component page listing any extra keys. That is not a certification, so test them in your own app.'],
+  ['Is it free?', 'Yes, under the MIT License. Use it in commercial work and change what you like; keep the license notice with the code.'],
+]
+
 function Overview() {
   return (
     <div className="flex flex-col items-center pt-8 text-center">
       <Headline />
-      <p className="mt-5 text-lg text-pretty text-muted-foreground">AI can generate the action. Tilt makes it safe to take.</p>
-      <div className="mt-11 mb-5 flex flex-wrap justify-center gap-x-3 gap-y-9">
+      <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">{names.length} React components that handle loading, errors and undo. Copied into your project with shadcn.</p>
+      <div className="mt-11 mb-1 flex flex-wrap justify-center gap-x-3 gap-y-9">
         <a href="#components" className={cn(buttonClass, 'group btn-solid h-10 rounded-full border-0 px-5 hover:brightness-110')}>
           Browse components
           <Icon path="m6 9 6 6 6-6" className="transition-[translate] duration-200 ease-out group-hover:translate-y-0.5" />
         </a>
         <AgentPromptButton text={agentPrompt} />
       </div>
-      <div className="mt-6 w-full gap-3 text-left @2xl:columns-2 @4xl:columns-3">
-        {featured.map((name) => <Live key={name} name={name} plain className="swap mb-3 break-inside-avoid" />)}
+      <a href="#install" className="rounded py-2 text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground pointer-coarse:py-3">Or install them with one command</a>
+      <div className="mt-6 mb-8 w-full">
+        <Showcase />
       </div>
 
       <div className="w-full text-left">
-        <Section id="twice" title="Press both three times." text="Your agent can write the button. Tilt covers what happens while it waits.">
+        <Section id="twice" title="One order, not three." text="Press each Place order button three times." center big>
           <Compare />
         </Section>
-        <Section id="states" title="Errors and undo." text="Set the server to Fails, then archive, type or save." left>
-          <div className="mb-4"><ServerTabs /></div>
-          <div className="grid gap-3 @3xl:grid-cols-3">
-            {['undo-list', 'autosave-field', 'action-button'].map((name) => <Live key={name} name={name} />)}
-          </div>
+        <Section id="states" title="Errors and undo." text="The server here is failing. Archive, type or save.">
+          <Failing />
         </Section>
-        <Section id="odd" title="Galleries and previews." text="Drag the photos, or point at a name." left>
-          <div className="grid gap-3 @3xl:grid-cols-2">
-            <Live name="photo-tunnel" plain className="@3xl:col-span-2" />
-            <Live name="photo-orbit" plain />
-            <Live name="peek-list" plain />
-          </div>
+        <Section id="alive" title="A whole app, working." text="A release tool built from these components. Set its server to Fails, then publish.">
+          <Stage start />
         </Section>
-        <Section id="alive" title="Try them live." text="A release tool built from these components. Set its server to Fails, then publish.">
-          <Stage />
+        <Section id="why" title="Why not just ask your agent?" text="You can, and shadcn alone is a good start. Tilt is for the part that is easy to leave out." center>
+          <ol className="grid gap-x-8 gap-y-8 @3xl:grid-cols-3">
+            {[
+              ['shadcn gives you the pieces.', 'Buttons, inputs and dialogs, copied into your project. Tilt installs through it and uses its tokens.'],
+              ['Your agent puts them together.', 'It writes the screen and wires the request. It can write the states too, if you ask for each one.'],
+              ['Tilt brings what happens next.', 'What the person sees while it waits, when it fails and when they undo it.'],
+            ].map(([title, text], i) => (
+              <li key={title} className="border-t pt-5">
+                <h3 className="text-lg font-medium tracking-tight">{title}</h3>
+                <p className="mt-2 text-pretty text-muted-foreground">{text}</p>
+                {i === 2 && (
+                  <p className="mt-4 flex flex-wrap gap-2">
+                    <StateChip state="waiting">Waiting</StateChip>
+                    <StateChip state="failed">Failed</StateChip>
+                    <StateChip state="undone">Undone</StateChip>
+                    <StateChip state="done">Done</StateChip>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
         </Section>
-        <Section id="components" title="All components." text="Grouped by what you need them for." left>
+        <Section id="components" title="All components." text="Grouped by what you need them for.">
           <a href="/components" className={cn(buttonClass, 'mb-4 rounded-full px-5')}>See them all live</a>
-          <ul className="grid gap-3 @xl:grid-cols-2">
+          <ul className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
             {grouped.map((group) => (
-              <li key={group.title} className="rounded-3xl bg-panel">
-                <a href={`/${group.names[0]}`} className="group flex h-full flex-col rounded-3xl p-5 transition-colors duration-200 hover:bg-accent sm:p-6">
-                  {/* A handful of what is inside. It stays this size however many there are. */}
-                  <span aria-hidden="true" className="mb-8 flex">
-                    {group.names.slice(0, 4).map((name, i) => (
-                      <span key={name} style={{ rotate: `${[-8, 5, -4, 7][i]}deg`, backgroundColor: groupColors[group.title] }} className="grid size-12 place-items-center rounded-2xl text-neutral-950 ring-3 ring-panel not-first:-ml-2 transition-shadow duration-200 group-hover:ring-accent">
-                        <Icon path={catalog[name]!.icon} className="size-5" />
-                      </span>
-                    ))}
-                  </span>
-                  <span className="mt-auto flex items-baseline justify-between gap-4">
+              // The link stretches over the card, so the miniature is not inside it.
+              <li key={group.title} className="group relative flex min-w-0 flex-col rounded-3xl bg-panel p-1.5 transition-colors duration-200 hover:bg-accent">
+                <GroupPreview group={group.title} />
+                <a href={`/${group.names[0]}`} className="flex flex-1 flex-col px-3.5 py-3 outline-none after:absolute after:inset-0 after:z-10 after:rounded-3xl focus-visible:after:outline-2 focus-visible:after:outline-ring">
+                  <span className="flex items-baseline justify-between gap-4">
                     <span className="text-lg font-medium tracking-tight">{group.title}</span>
                     <span className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
                       {group.names.length} components
                       <Icon path="m9 6 6 6-6 6" className="size-3.5 transition-[translate] duration-200 ease-out group-hover:translate-x-0.5" />
                     </span>
                   </span>
-                  <span className="mt-1 text-sm text-muted-foreground">{group.text}</span>
-                  <span className="mt-4 border-t pt-4 text-sm text-pretty">
-                    {group.names.slice(0, 3).map((name) => catalog[name]!.title).join(', ')}
-                    {group.names.length > 3 && <span className="text-muted-foreground"> and {group.names.length - 3} more</span>}
-                  </span>
+                  <span className="mt-1 text-sm text-pretty text-muted-foreground">{group.text}</span>
                 </a>
               </li>
             ))}
           </ul>
         </Section>
-        <Section id="install" title="Install everything." text="One command. The code is copied into your project, so you can change it." left>
+        <section aria-labelledby="faq" className="pt-24 sm:pt-32 @3xl:grid @3xl:grid-cols-[2fr_3fr] @3xl:items-start @3xl:gap-12">
+          <h2 id="faq" className="mb-8 text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl">Questions.</h2>
+          <div className="min-w-0 border-b">
+            {questions.map(([question, answer]) => (
+              <details key={question} className="group border-t">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded py-4 font-medium [&::-webkit-details-marker]:hidden">
+                  {question}
+                  <Icon path="m6 9 6 6 6-6" className="text-muted-foreground transition-[rotate] duration-200 group-open:rotate-180 motion-reduce:transition-none" />
+                </summary>
+                <div className="pb-5 text-pretty text-muted-foreground">{answer}</div>
+              </details>
+            ))}
+          </div>
+        </section>
+        <Section
+          id="install"
+          title={<>Every <span style={{ backgroundColor: states.done.color }} className="inline-flex -rotate-2 items-center gap-[0.18em] rounded-[0.3em] px-[0.22em] leading-[1.2] text-neutral-950"><Icon path={states.done.icon} className="size-[0.62em] stroke-3" />state,</span> one command.</>}
+          text="The code is copied into your project, so you can change it."
+          center
+          big
+        >
           <Install />
         </Section>
         <footer className="mt-24 flex flex-wrap items-center gap-x-6 gap-y-2 border-t pt-6 text-sm sm:mt-32">

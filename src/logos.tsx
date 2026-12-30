@@ -38,7 +38,7 @@ export function RunnerTabs({ value, onChange }: { value: string; onChange: (valu
 
 export function ToolLogos() {
   return (
-    <ul aria-label="What you need" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+    <ul aria-label="What you need" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
       {tools.map(({ name, logo }) => (
         <li key={name} className="flex items-center gap-2"><svg aria-hidden="true" viewBox="0 0 24 24" className="size-4.5 shrink-0">{logo}</svg>{name}</li>
       ))}
@@ -71,7 +71,7 @@ const agentLogos: Record<string, string> = {
 
 export function AgentLogos() {
   return (
-    <ul aria-label="Works with" className="flex max-w-md flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+    <ul aria-label="Works with" className="flex max-w-md flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
       {Object.entries(agentLogos).map(([name, path]) => (
         <li key={name} className="flex items-center gap-2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" className="size-4.5 shrink-0"><path d={path} /></svg>{name}</li>
       ))}

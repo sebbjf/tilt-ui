@@ -82,6 +82,8 @@ export function MetricCard({
   const waiting = !failed && (period !== shown?.period || loadKey !== shown.loadKey)
   const name = (wanted?: string) => periods.find((one) => one.id === wanted)?.label ?? ""
 
+  const number = shown ? formatValue(active?.value ?? total) : ""
+
   function point(event: React.PointerEvent) {
     const box = event.currentTarget.getBoundingClientRect()
     setAt(Math.max(0, Math.min(points.length - 1, Math.floor(((event.clientX - box.x) / box.width) * points.length))))
@@ -107,7 +109,28 @@ export function MetricCard({
         )}
       </div>
 
-      <p className="mt-3 h-10 text-4xl leading-10 font-medium tracking-tight">{shown ? formatValue(active?.value ?? total) : <span aria-hidden="true" className="block h-8 w-32 rounded-lg bg-secondary motion-safe:animate-pulse" />}</p>
+      <p className="mt-3 h-10 text-4xl leading-10 font-medium tracking-tight">
+        {shown ? (
+          <>
+            {/* Read whole. Seen digit by digit, and only the ones that change come in again. */}
+            <span className="sr-only">{number}</span>
+            <span aria-hidden="true" className="flex tabular-nums">
+              {[...number].map((char, i) => (
+                <span
+                  // Counted from the right, so the units stay the units when the number gets longer.
+                  key={`${number.length - i}${char}`}
+                  style={{ transitionDelay: at === undefined ? `${i * 40}ms` : undefined }}
+                  className="whitespace-pre transition-[translate,opacity,filter] duration-300 ease-out motion-reduce:transition-none starting:translate-y-3 starting:opacity-0 starting:blur-xs"
+                >
+                  {char}
+                </span>
+              ))}
+            </span>
+          </>
+        ) : (
+          <span aria-hidden="true" className="block h-8 w-32 rounded-lg bg-secondary motion-safe:animate-pulse" />
+        )}
+      </p>
       <div className="mt-1.5 flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground">
         {failed ? (
           <p role="alert">

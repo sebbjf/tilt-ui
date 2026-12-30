@@ -1,12 +1,14 @@
 // The release app. Over it, what breaks its server; under it, what changes the tokens it reads.
 import { useRef, useState, type CSSProperties } from 'react'
+import { cn } from '@/lib/utils'
 import { ReleaseApp } from './release-app'
-import { buttonClass, Icon, ServerTabs } from './ui'
+import { art, buttonClass, Icon, ServerTabs } from './ui'
 
 const accents: Record<string, string | null> = { Neutral: null, Green: '#15803d', Violet: '#7c3aed', Rose: '#e11d48', Blue: '#1d4ed8' }
 const radii: Record<string, number> = { None: 0, Small: 0.5, Medium: 1, Large: 1.6 }
 
-export function Stage() {
+/** `start` lines its controls up with a heading on the left. */
+export function Stage({ start }: { start?: boolean }) {
   const [accent, setAccent] = useState('Neutral')
   const [radius, setRadius] = useState('Medium')
   // Follows the page until someone picks one here.
@@ -25,15 +27,17 @@ export function Stage() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-sm">
+      <div className={cn('mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm', !start && 'justify-center')}>
         <span aria-hidden="true" className="text-muted-foreground">Server</span>
         <ServerTabs />
       </div>
-      {/* Wider than the text around it, like a window. */}
-      <div ref={stage} style={tokens} className="relative left-1/2 w-[min(76rem,calc(100vw-2rem))] -translate-x-1/2 text-foreground">
-        <ReleaseApp />
+      {/* Wider than the text around it, like a window, on artwork of its own. */}
+      <div style={{ background: art('#1677ff', '#10d68a', '#8b4dff') }} className="relative left-1/2 w-[min(76rem,calc(100vw-1rem))] -translate-x-1/2 rounded-[2rem] p-1.5 sm:p-6 lg:p-10">
+        <div ref={stage} style={tokens} className="text-foreground">
+          <ReleaseApp />
+        </div>
       </div>
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-sm">
+      <div className={cn('mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm', !start && 'justify-center')}>
         <p className="text-muted-foreground max-sm:w-full max-sm:text-center">Make it yours:</p>
         <fieldset className="glide flex items-center gap-0.5 rounded-xl bg-secondary p-1 dark:bg-panel">
           <legend className="sr-only">Accent</legend>

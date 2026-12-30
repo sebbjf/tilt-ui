@@ -188,8 +188,9 @@ export function PhotoOrbit({ label, photos, pace = 3, onChange, pauseText = "Pau
           {icon(playing ? "M9 5v14M15 5v14" : "M7 5l12 7-12 7z")}
           {playing ? pauseText : playText}
         </button>
-        <p className="text-center text-sm text-muted-foreground">{hintText}</p>
-        <div className="flex gap-2 justify-self-end">
+        {/* Too narrow, it would run into the button next to it. */}
+        <p className="text-center text-sm text-muted-foreground @max-xs:hidden">{hintText}</p>
+        <div className="col-start-3 flex gap-2 justify-self-end">
           <button type="button" aria-label={previousText} onClick={() => step(1)} className={button}>{icon("m15 6-6 6 6 6")}</button>
           <button type="button" aria-label={nextText} onClick={() => step(-1)} className={button}>{icon("m9 6 6 6-6 6")}</button>
         </div>

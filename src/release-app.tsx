@@ -13,6 +13,7 @@ import { UndoList } from '@/components/ui/undo-list'
 import { catalog } from './catalog'
 import { FilesDemo, searchPeople } from './demos'
 import { checkCode, request } from './fake-server'
+import { ShopPreview } from './shop-preview'
 import { Avatar, buttonClass, Icon } from './ui'
 
 const views = {
@@ -196,6 +197,9 @@ export function ReleaseApp() {
                   <div hidden={!!old} className={columns}>
                     <div className="min-w-0 space-y-7">
                       <InlineEdit label="Release title" defaultValue={title} onSave={(next) => request().then(() => setTitle(next))} className="-ml-2.5 text-xl font-semibold tracking-tight" />
+                      <Block title="Preview" aside="What visitors will see">
+                        <ShopPreview />
+                      </Block>
                       <AutosaveField label="Release notes" rows={6} defaultValue={'• Checkout takes two steps instead of four.\n• Saved cards load before the page does.\n• New cover for the Lisbon collection.\n\nKnown issue: Apple Pay still opens in a new sheet.'} onSave={request} />
                       <MultiSelect label="Reviewers" placeholder="Add a reviewer…" value={reviewers} onValueChange={setReviewers} loadOptions={searchPeople} max={4} />
                       <Block title="Checks" aside="3 of 3 passed">

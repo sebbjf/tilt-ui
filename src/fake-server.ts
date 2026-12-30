@@ -15,10 +15,14 @@ export const onNetwork = (listener: () => void) => {
   return () => void listeners.delete(listener)
 }
 
-export async function request() {
-  await wait(network === 'Slow' ? 2800 : 700)
-  if (network === 'Fails') throw new Error('The server said no.')
+/** The answer of a server in that mood, for a demo that keeps its own. */
+export async function respond(mode: string) {
+  await wait(mode === 'Slow' ? 2800 : 700)
+  if (mode === 'Fails') throw new Error('The server said no.')
 }
+
+// No arguments of its own: demos hand it straight to onCommit, which would pass it the rows.
+export const request = () => respond(network)
 
 export const checkCode = (code: string) =>
   request().then(() => {
