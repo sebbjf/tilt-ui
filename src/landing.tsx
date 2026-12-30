@@ -37,7 +37,8 @@ export function Compare() {
       <Side
         title="What an agent writes first"
         code={'<button onClick={placeOrder}>\n  Place order\n</button>'}
-        state={plain > 1 ? <StateChip state="failed">{plain} orders sent</StateChip> : plain ? <StateChip state="waiting">1 order sent, no sign of it</StateChip> : idle}
+        // Keyed by the count, so each new one comes in instead of changing in place.
+        state={plain > 1 ? <StateChip key={plain} state="failed">{plain} orders sent</StateChip> : plain ? <StateChip state="waiting">1 order sent, no sign of it</StateChip> : idle}
       >
         <button type="button" className={cn(buttonClass, 'h-12 w-48')} onClick={() => setPlain((sent) => sent + 1)}>Place order</button>
       </Side>
@@ -45,7 +46,7 @@ export function Compare() {
         title="The same, with Tilt"
         added
         code={'<ActionButton action={placeOrder}>\n  Place order\n</ActionButton>'}
-        state={waiting ? <StateChip state="waiting">1 order sent, more presses ignored</StateChip> : tilt ? <StateChip state="done">1 order sent</StateChip> : idle}
+        state={waiting ? <StateChip key="waiting" state="waiting">1 order sent, more presses ignored</StateChip> : tilt ? <StateChip key="done" state="done">1 order sent</StateChip> : idle}
       >
         <ActionButton
           className="h-12 w-48"

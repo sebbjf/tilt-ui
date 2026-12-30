@@ -6,7 +6,7 @@ export function ReleasesPage() {
   return (
     <div className="mx-auto max-w-2xl pt-6">
       <h1 className="text-3xl font-medium tracking-[-0.035em] sm:text-4xl">Versions</h1>
-      <p className="mt-3 text-pretty text-muted-foreground">Liked it better before? You can still install the components of an older version.</p>
+      {releases.length > 1 && <p className="mt-3 text-pretty text-muted-foreground">Liked it better before? You can still install the components of an older version.</p>}
       <ol className="mt-10">
         {releases.map(({ version, date, changes }) => (
           <li key={version} className="border-t py-8">

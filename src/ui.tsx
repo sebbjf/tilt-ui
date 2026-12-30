@@ -31,7 +31,7 @@ export const states = {
 export function StateChip({ state, children, className }: { state: keyof typeof states; children: ReactNode; className?: string }) {
   const { color, icon } = states[state]
   return (
-    <span style={{ backgroundColor: color }} className={cn('inline-flex w-fit items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-neutral-950', className)}>
+    <span style={{ backgroundColor: color }} className={cn('inline-flex w-fit items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-neutral-950 transition-[opacity,translate,filter] duration-300 ease-out starting:translate-y-1 starting:opacity-0 starting:blur-[2px] motion-reduce:transition-none', className)}>
       <Icon path={icon} className="size-3.5 stroke-3" />
       {children}
     </span>

@@ -26,7 +26,7 @@ const DashboardApp = lazy(() => import('./dashboard-app').then((module) => ({ de
 const pages = [
   { id: 'setup', title: 'Setup', text: 'Get your project ready, once.', icon: 'M4 17l6-5-6-5M12 19h8' },
   { id: 'components', title: 'Components', text: 'All of them, live.', icon: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
-  { id: 'releases', title: 'Versions', text: 'What changed, and the older ones.', icon: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' },
+  { id: 'releases', title: 'Versions', text: 'What changed in each one.', icon: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' },
   { id: 'examples', title: 'Examples', text: 'Whole screens made of these.', icon: 'M4 5h16v14H4zM4 10h16M10 10v9' },
 ]
 const titleOf = (name: string) => catalog[name]?.title ?? pages.find((page) => page.id === name)!.title
@@ -89,15 +89,21 @@ const questions: [string, ReactNode][] = [
   ['Does it work with my shadcn setup?', 'Yes, if the project uses React, Tailwind CSS 4 and shadcn (a components.json). Files are copied to components/ui and use your shadcn tokens, dark mode included. Some also add a CSS variable or keyframe for their own motion.'],
   ['Can I install just one?', <>Yes. Every component has its own command.<OneCommand /></>],
   ['What dependencies does it add?', 'No npm packages. The components import React and the cn helper that shadcn sets up. Some bring a small hook file, copied along with them.'],
-  ['Is it accessible?', 'They are built for it: screen reader labels, keyboard support and reduced motion, with each component page listing any extra keys. That is not a certification, so test them in your own app.'],
+  ['Is it accessible?', 'They have screen reader labels, keyboard support and reduced motion, and each component page lists any extra keys. That is not a certification, so test them in your own app.'],
   ['Is it free?', 'Yes, under the MIT License. Use it in commercial work and change what you like; keep the license notice with the code.'],
 ]
 
 function Overview() {
   return (
-    <div className="flex flex-col items-center pt-8 text-center">
+    <div className="relative isolate flex flex-col items-center pt-8 text-center">
+      {/* A soft, still glow in the stickers' colours behind the headline. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-10 -z-10 h-96 *:absolute *:rounded-full *:opacity-30 *:blur-[90px] dark:*:opacity-20">
+        <span className="top-6 left-[calc(50%-19rem)] size-64 bg-(--sticker-violet)" />
+        <span className="top-24 left-[calc(50%-9rem)] size-72 bg-(--sticker-pink)" />
+        <span className="top-2 left-[calc(50%+3rem)] size-64 bg-(--sticker-blue)" />
+      </div>
       <Headline />
-      <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">{names.length} React components that handle loading, errors and undo. Copied into your project with shadcn.</p>
+      <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">{names.length} React components that handle loading, errors and undo. shadcn copies them into your project.</p>
       <div className="mt-11 mb-1 flex flex-wrap justify-center gap-x-3 gap-y-9">
         <a href="#components" className={cn(buttonClass, 'group btn-solid h-10 rounded-full border-0 px-5 hover:brightness-110')}>
           Browse components
@@ -120,12 +126,12 @@ function Overview() {
         <Section id="alive" title="A whole app, working." text="A release tool built from these components. Set its server to Fails, then publish.">
           <Stage start />
         </Section>
-        <Section id="why" title="Why not just ask your agent?" text="You can, and shadcn alone is a good start. Tilt is for the part that is easy to leave out." center>
+        <Section id="why" title="Why not just ask your agent?" text="You can, and shadcn alone is a good start. Tilt covers the states that are easy to leave out." center>
           <ol className="grid gap-x-8 gap-y-8 @3xl:grid-cols-3">
             {[
               ['shadcn gives you the pieces.', 'Buttons, inputs and dialogs, copied into your project. Tilt installs through it and uses its tokens.'],
               ['Your agent puts them together.', 'It writes the screen and wires the request. It can write the states too, if you ask for each one.'],
-              ['Tilt brings what happens next.', 'What the person sees while it waits, when it fails and when they undo it.'],
+              ['Tilt adds the states.', 'What the person sees while it waits, when it fails and when they undo it.'],
             ].map(([title, text], i) => (
               <li key={title} className="border-t pt-5">
                 <h3 className="text-lg font-medium tracking-tight">{title}</h3>

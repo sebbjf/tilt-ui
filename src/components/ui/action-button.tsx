@@ -179,9 +179,9 @@ export function ActionButton({
             aria-hidden={key !== shown || undefined}
             className={cn(
               "col-start-1 row-start-1 inline-flex items-center justify-center gap-2 transition-[opacity,translate,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-              key !== shown && "pointer-events-none opacity-0 blur-[3px]",
-              index < keys.indexOf(shown) && "-translate-y-3",
-              index > keys.indexOf(shown) && "translate-y-3",
+              key !== shown && "pointer-events-none opacity-0 blur-[2px]",
+              index < keys.indexOf(shown) && "-translate-y-1.5",
+              index > keys.indexOf(shown) && "translate-y-1.5",
             )}
           >
             {labels[key]}
