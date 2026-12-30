@@ -241,7 +241,7 @@ function Search({ name }: { name?: string }) {
           }}
         >
           <input ref={input} autoFocus aria-label="Component name" placeholder="Search components…" autoComplete="off" value={query} onChange={(event) => setQuery(event.target.value)} className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base outline-none focus-visible:border-ring" />
-          <ul className="mt-2 max-h-[50dvh] overflow-y-auto">
+          <ul className="mt-2 max-h-[50dvh] overflow-y-auto [scrollbar-color:var(--color-input)_transparent] [scrollbar-width:thin]">
             {foundPages.map((page) => (
               <li key={page.id}>
                 <a href={`/${page.id}`} aria-current={name === page.id ? 'page' : undefined} onClick={() => dialog.current!.close()} className="flex items-center gap-3.5 rounded-xl p-2.5 transition-colors hover:bg-accent">
@@ -298,7 +298,7 @@ function Header({ name, page }: { name?: string; page: string }) {
     nav.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }, [name])
   return (
-    <header className={cn('sticky top-3 z-40 mx-auto w-[min(32rem,calc(100%-1.5rem))]', name && 'lg:top-0 lg:mx-0 lg:flex lg:h-dvh lg:w-auto lg:flex-col lg:p-5')}>
+    <header className={cn('sticky top-3 z-40 mx-auto w-[min(38rem,calc(100%-1.5rem))]', name && 'lg:top-0 lg:mx-0 lg:flex lg:h-dvh lg:w-auto lg:flex-col lg:p-5')}>
       <div className={cn('flex h-14 items-center gap-1.5 rounded-full bg-popover px-2.5 shadow-float', name && 'lg:h-auto lg:flex-wrap lg:justify-between lg:gap-y-3 lg:rounded-none lg:bg-transparent lg:px-0 lg:shadow-none')}>
         <Logo />
         {!name && (
