@@ -19,7 +19,6 @@ const props: Props<HoldButtonProps, ComponentProps<'button'>> = {
 export const doc: Doc = {
   group: 'Actions',
   title: 'Hold button',
-  dare: 'Hold it… or chicken out.',
   icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v4l2.5 2.5',
   text: 'Hold it to confirm, so a stray click deletes nothing. Works with the keyboard and screen readers too.',
   waits: 'Fills while held',
